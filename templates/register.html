@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Alumni Registration | BCA Alumni Connect</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body class="register-page">
+
+    <div class="register-wrapper">
+
+        <!-- LEFT BRANDING SECTION -->
+        <section class="register-intro">
+
+            <a href="/" class="register-logo">
+                <span class="logo-icon">🎓</span>
+                <span>BCA Alumni Connect</span>
+            </a>
+
+            <div class="intro-content">
+                <span class="intro-label">PSGR KRISHNAMMAL COLLEGE FOR WOMEN</span>
+
+                <h1>Your Journey<br>
+                    With PSGR<br>
+                    <span>Continues Here.</span>
+                </h1>
+
+                <p>
+                    Once a BCA student, always a part of our community.
+                    Reconnect with classmates, discover opportunities,
+                    and celebrate your achievements.
+                </p>
+
+                <div class="intro-features">
+                    <div>✦ Reconnect with classmates</div>
+                    <div>✦ Explore career opportunities</div>
+                    <div>✦ Grow with your alumni community</div>
+                </div>
+            </div>
+
+            <div class="intro-footer">
+                DEPARTMENT OF BCA · PSGR
+            </div>
+
+            <div class="decor-circle circle-a"></div>
+            <div class="decor-circle circle-b"></div>
+
+        </section>
+
+
+        <!-- RIGHT REGISTRATION SECTION -->
+        <section class="register-form-section">
+
+            <div class="register-form-card">
+
+                <div class="form-heading">
+                    <span class="form-tag">JOIN OUR COMMUNITY</span>
+                    <h2>Create Your Account</h2>
+                    <p>Enter your details to register as a BCA alumnus.</p>
+                </div>
+
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% for category, message in messages %}
+                        <div class="register-message {{ category }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endwith %}
+
+                <form method="POST" action="/register">
+
+                    <div class="register-input-group">
+                        <label>Registration Number</label>
+                        <input
+                            type="text"
+                            name="reg_no"
+                            placeholder="Enter your college registration number"
+                            required>
+                    </div>
+
+                    <div class="register-input-group">
+    <label>Email Address</label>
+    <input
+        type="email"
+        name="email"
+        id="email"
+        placeholder="Enter your personal email address"
+        required>
+</div>
+
+<div class="otp-container">
+    <button type="button" id="sendOtpBtn" class="otp-send-btn">
+        Send OTP
+    </button>
+
+    <div id="otpSection" style="display: none;">
+        <label for="otp">Enter Email OTP</label>
+        <input
+            type="text"
+            id="otp"
+            placeholder="Enter 6-digit OTP"
+            maxlength="6"
+            inputmode="numeric">
+
+        <button type="button" id="verifyOtpBtn" class="otp-verify-btn">
+            Verify OTP
+        </button>
+    </div>
+
+    <p id="otpMessage" aria-live="polite"></p>
+</div>
+
+                    <div class="register-input-group">
+                        <label>Full Name</label>
+                        <input
+                            type="text"
+                            name="name"
+                            placeholder="Enter your full name"
+                            required>
+                    </div>
+
+                    <div class="register-input-group">
+                        <label>Password</label>
+                        <input
+                            type="password"
+                            name="password"
+                            placeholder="Create a password"
+                            minlength="8"
+                            required>
+                    </div>
+
+                    <div class="register-input-group">
+                        <label>Confirm Password</label>
+                        <input
+                            type="password"
+                            name="confirm_password"
+                            placeholder="Re-enter your password"
+                            minlength="8"
+                            required>
+                    </div>
+
+                    <button type="submit" class="register-submit-btn" id="submitBtn" disabled>
+                        Submit Registration <span>→</span>
+                    </button>
+
+                </form>
+
+                <div class="register-bottom">
+                    Already have an account?
+                    <a href="/login">Login here</a>
+                </div>
+
+                <a href="/" class="back-home">← Back to Home</a>
+
+            </div>
+
+        </section>
+
+    </div>
+
+    <script>
+const emailInput = document.getElementById("email");
+const sendOtpBtn = document.getElementById("sendOtpBtn");
+const verifyOtpBtn = document.getElementById("verifyOtpBtn");
+const otpSection = document.getElementById("otpSection");
+const otpInput = document.getElementById("otp");
+const otpMessage = document.getElementById("otpMessage");
+const submitBtn = document.getElementById("submitBtn");
+
+sendOtpBtn.addEventListener("click", async function () {
+    const email = emailInput.value.trim();
+
+    if (!emailInput.checkValidity() || !email) {
+        otpMessage.textContent = "Please enter a valid email address.";
+        return;
+    }
+
+    sendOtpBtn.disabled = true;
+    otpMessage.textContent = "Sending OTP...";
+
+    try {
+        const response = await fetch("/send-otp", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({email: email})
+        });
+
+        const data = await response.json();
+        otpMessage.textContent = data.message;
+
+        if (data.success) {
+            otpSection.style.display = "block";
+            submitBtn.disabled = true;
+        }
+    } catch (error) {
+        otpMessage.textContent = "Unable to send OTP. Try again.";
+    } finally {
+        sendOtpBtn.disabled = false;
+    }
+});
+
+verifyOtpBtn.addEventListener("click", async function () {
+    const email = emailInput.value.trim();
+    const otp = otpInput.value.trim();
+
+    if (!/^\d{6}$/.test(otp)) {
+        otpMessage.textContent = "Enter a valid 6-digit OTP.";
+        return;
+    }
+
+    verifyOtpBtn.disabled = true;
+
+    try {
+        const response = await fetch("/verify-otp", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({email: email, otp: otp})
+        });
+
+        const data = await response.json();
+        otpMessage.textContent = data.message;
+
+        if (data.success) {
+            otpMessage.textContent = "✓ Email verified successfully!";
+            submitBtn.disabled = false;
+            verifyOtpBtn.textContent = "Verified";
+        } else {
+            verifyOtpBtn.disabled = false;
+        }
+    } catch (error) {
+        otpMessage.textContent = "Verification failed. Try again.";
+        verifyOtpBtn.disabled = false;
+    }
+});
+
+emailInput.addEventListener("input", function () {
+    otpSection.style.display = "none";
+    otpInput.value = "";
+    submitBtn.disabled = true;
+    otpMessage.textContent = "";
+    verifyOtpBtn.disabled = false;
+    verifyOtpBtn.textContent = "Verify OTP";
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,43 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | BCA Alumni Connect</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+    <div class="login-container">
+        <div class="login-card">
+            <h1>BCA Alumni Connect</h1>
+            <p>PSGR Krishnammal College for Women</p>
+            <h2>Welcome Back!</h2>
+            <p>Login to your account</p>
+
+            {% with messages = get_flashed_messages() %}
+    {% for message in messages %}
+        <p style="color: red;">{{ message }}</p>
+    {% endfor %}
+{% endwith %}
+
+            <form method="POST" action="/login">
+                <label>Email Address</label>
+                <input type="email" name="email"
+                       placeholder="Enter your email" required>
+
+                <label>Password</label>
+                <input type="password" name="password"
+                       placeholder="Enter your password" required>
+
+                <button type="submit">Login</button>
+            </form>
+
+            <p>New Alumni? <a href="/register">Register here</a></p>
+            <a href="/">Back to Home</a>
+        </div>
+    </div>
+
+</body>
+</html>

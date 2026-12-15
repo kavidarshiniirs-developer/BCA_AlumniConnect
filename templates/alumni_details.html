@@ -1,0 +1,225 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alumni Details | BCA Alumni Connect</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #fff7fc;
+            color: #30223b;
+        }
+
+        header {
+            background: linear-gradient(120deg, #4b176f, #7026a5, #e754a6);
+            color: white;
+            padding: 25px 6%;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 35px auto;
+            padding: 0 20px;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .back-btn {
+            color: #7026a5;
+            background: white;
+            text-decoration: none;
+            padding: 11px 17px;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+
+        .panel {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(75, 23, 111, 0.08);
+        }
+
+        .panel-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 22px;
+        }
+
+        .panel-heading h2 {
+            color: #4b176f;
+        }
+
+        .search-form {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 22px;
+        }
+
+        .search-form input {
+            flex: 1;
+            min-width: 220px;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            outline: none;
+        }
+
+        .search-form button {
+            background: #7026a5;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            min-width: 650px;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #f5eafa;
+            color: #4b176f;
+            text-align: left;
+            padding: 15px;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #eee0f2;
+            font-size: 14px;
+        }
+
+        tr:hover td {
+            background: #fffaff;
+        }
+
+        .status {
+            background: #e6f8ed;
+            color: #168044;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 15px;
+            color: #74677d;
+        }
+
+        @media(max-width: 600px) {
+            .panel {
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div class="top-bar">
+        <div>
+            <h1>Alumni Details</h1>
+            <p>BCA Alumni Connect | PSGR Krishnammal College for Women</p>
+        </div>
+
+        <a href="{{ url_for('admin_dashboard') }}" class="back-btn">
+            ← Back to Dashboard
+        </a>
+    </div>
+</header>
+
+<main class="container">
+
+    <section class="panel">
+
+        <div class="panel-heading">
+            <h2>Approved Alumni Database</h2>
+            <p>Total Records: {{ approved_alumni|length }}</p>
+        </div>
+
+        <form method="GET"
+              action="{{ url_for('alumni_details') }}"
+              class="search-form">
+
+            <input
+                type="text"
+                name="search"
+                value="{{ search }}"
+                placeholder="Search by name, email or registration number">
+
+            <button type="submit">Search</button>
+        </form>
+
+        {% if approved_alumni %}
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Registration Number</th>
+                        <th>Full Name</th>
+                        <th>Email Address</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for alumni in approved_alumni %}
+                    <tr>
+                        <td>{{ alumni.id }}</td>
+                        <td>{{ alumni.reg_no or 'Not provided' }}</td>
+                        <td>{{ alumni.name }}</td>
+                        <td>{{ alumni.email }}</td>
+                        <td><span class="status">Approved</span></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% else %}
+
+        <div class="empty-state">
+            <h3>No Approved Alumni Found</h3>
+            <p>Approved alumni records will appear here.</p>
+        </div>
+
+        {% endif %}
+
+    </section>
+
+</main>
+
+</body>
+</html>
